@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
@@ -16,7 +16,7 @@ export class Registro {
   private router = inject(Router);
 
   registroForm: FormGroup;
-  errorMessage: string = '';
+  errorMessage = signal('');
 
   constructor() {
     this.registroForm = this.fb.group({
@@ -38,7 +38,7 @@ export class Registro {
         this.router.navigate(['/']);
       },
       error: (error) => {
-        this.errorMessage = 'Error al registrar. El email ya puede estar en uso.';
+        this.errorMessage.set('Error al registrar. El email ya puede estar en uso.');
         console.error(error);
       }
     });

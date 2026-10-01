@@ -2,13 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { PedidoRequest, PedidoResponseDTO } from '../models/pedido.model';
+import { environment } from '../../../environments/environments'; 
 
 @Injectable({
   providedIn: 'root'
 })
 export class PedidoService {
-  private readonly API_URL = 'http://localhost:8080/api/pedidos';
-   private readonly ADMIN_URL = 'http://localhost:8080/api/admin/pedidos';
+  private readonly API_URL = `${environment.apiUrl}/pedidos`;
+  private readonly ADMIN_URL = `${environment.apiUrl}/admin/pedidos`;
 
   constructor(private http: HttpClient) {}
 

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductoService } from '../../../app/core/services/productoService';
@@ -15,51 +15,52 @@ export class Catalogo implements OnInit {
   private productoService = inject(ProductoService);
   private carritoService = inject(CarritoService);
 
-  productos: Producto[] = [];
-  cargando: boolean = true;
-  error: string = '';
+  // Estado como signals: cada write dispara el re-render en zonaless.
+  productos = signal<Producto[]>([]);
+  cargando = signal(true);
+  error = signal('');
 
   // Filtros del catálogo.
-  busqueda: string = '';
-  categoriaSeleccionada: number | null = null;
-
-  ngOnInit(): void {
-    this.productoService.obtenerProductos().subscribe({
-      next: (data) => {
-        this.productos = data;
-        this.cargando = false;
-      },
-      error: (err) => {
-        this.error = 'Error al cargar los productos';
-        this.cargando = false;
-        console.error(err);
-      }
-    });
-  }
+  busqueda = signal('');
+  categoriaSeleccionada = signal<number | null>(null);
 
   // Categorías únicas sacadas de los productos cargados.
-  get categorias(): Categoria[] {
+  categorias = computed(() => {
     const mapa = new Map<number, Categoria>();
-    this.productos.forEach(p => {
+    this.productos().forEach(p => {
       if (p.categoria) {
         mapa.set(p.categoria.id, p.categoria);
       }
     });
     return Array.from(mapa.values());
-  }
+  });
 
   // Productos filtrados por categoría y por texto de búsqueda.
-  get productosFiltrados(): Producto[] {
-    return this.productos.filter(p => {
-      const coincideCategoria = this.categoriaSeleccionada === null || p.categoria?.id === this.categoriaSeleccionada;
-      const texto = this.busqueda.toLowerCase().trim();
+  productosFiltrados = computed(() => {
+    const texto = this.busqueda().toLowerCase().trim();
+    return this.productos().filter(p => {
+      const coincideCategoria = this.categoriaSeleccionada() === null || p.categoria?.id === this.categoriaSeleccionada();
       const coincideBusqueda = texto === '' || p.nombre.toLowerCase().includes(texto);
       return coincideCategoria && coincideBusqueda;
+    });
+  });
+
+  ngOnInit(): void {
+    this.productoService.obtenerProductos().subscribe({
+      next: (data) => {
+        this.productos.set(data);
+        this.cargando.set(false);
+      },
+      error: (err) => {
+        this.error.set('Error al cargar los productos');
+        this.cargando.set(false);
+        console.error(err);
+      }
     });
   }
 
   seleccionarCategoria(id: number | null): void {
-    this.categoriaSeleccionada = id;
+    this.categoriaSeleccionada.set(id);
   }
 
   agregarAlCarrito(producto: Producto): void {

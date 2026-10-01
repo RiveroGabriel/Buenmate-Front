@@ -1,0 +1,188 @@
+<section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+
+  <!-- Encabezado -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-black text-stone-800">Panel de Administración De Productos</h1>
+      <p class="mt-1 text-sm text-stone-500">Gestión de productos de BuenMate</p>
+    </div>
+    <button (click)="abrirFormulario()"
+      class="flex items-center gap-2 rounded-xl bg-[#c1502e] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#a8451f]">
+      <span>+</span> Nuevo Producto
+    </button>
+  </div>
+
+  <!-- Estadísticas -->
+  <div class="mt-8 grid gap-4 grid-cols-[repeat(auto-fit,minmax(180px,1fr))]">
+
+    <div class="flex items-center gap-4 rounded-2xl border border-[#eae3d9] bg-white p-5">
+      <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#f2ede6] text-xl">📦</div>
+      <div>
+        <p class="text-sm text-stone-500">Productos</p>
+        <p class="text-2xl font-black text-stone-800">{{ totalProductos() }}</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-4 rounded-2xl border border-[#eae3d9] bg-white p-5">
+      <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#e8efe3] text-xl">📊</div>
+      <div>
+        <p class="text-sm text-stone-500">Stock Total</p>
+        <p class="text-2xl font-black text-stone-800">{{ stockTotal() }}</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-4 rounded-2xl border border-[#eae3d9] bg-white p-5">
+      <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 text-xl">⚠️</div>
+      <div>
+        <p class="text-sm text-stone-500">Stock Bajo</p>
+        <p class="text-2xl font-black text-[#c1502e]">{{ stockBajo() }}</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-4 rounded-2xl border border-[#eae3d9] bg-white p-5">
+      <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 text-xl">💰</div>
+      <div>
+        <p class="text-sm text-stone-500">Valor Inventario</p>
+        <p class="text-2xl font-black text-green-600">$ {{ valorInventario() | number:'1.0-0' }}</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Buscador -->
+  <div class="mt-8">
+    <input
+      type="text"
+      [(ngModel)]="busqueda"
+      placeholder="🔍 Buscar productos..."
+      class="w-full rounded-xl border border-[#eae3d9] bg-white px-4 py-2.5 text-sm text-stone-700 outline-none transition focus:border-[#c1502e] sm:w-80"
+    />
+  </div>
+
+  <!-- Formulario de crear/editar -->
+  @if(mostrarFormulario()) {
+    <div class="mt-8 rounded-2xl border border-[#eae3d9] bg-white p-6">
+      <h2 class="text-xl font-bold text-stone-800">
+        {{ modoEdicion() ? 'Editar Producto' : 'Nuevo Producto' }}
+      </h2>
+
+      <form (ngSubmit)="guardarProducto()" class="mt-5 grid gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label class="mb-1 block text-sm font-medium text-stone-600">Nombre</label>
+          <input type="text" [(ngModel)]="productoForm.nombre" name="nombre" required
+            class="w-full rounded-xl border border-[#eae3d9] px-4 py-2.5 text-sm outline-none focus:border-[#c1502e]" />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="mb-1 block text-sm font-medium text-stone-600">Descripción</label>
+          <textarea [(ngModel)]="productoForm.descripcion" name="descripcion" rows="3"
+            class="w-full rounded-xl border border-[#eae3d9] px-4 py-2.5 text-sm outline-none focus:border-[#c1502e]"></textarea>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-sm font-medium text-stone-600">Precio</label>
+          <input type="number" [(ngModel)]="productoForm.precio" name="precio" required min="0"
+            class="w-full rounded-xl border border-[#eae3d9] px-4 py-2.5 text-sm outline-none focus:border-[#c1502e]" />
+        </div>
+
+        <div>
+          <label class="mb-1 block text-sm font-medium text-stone-600">Stock</label>
+          <input type="number" [(ngModel)]="productoForm.stock" name="stock" required min="0"
+            class="w-full rounded-xl border border-[#eae3d9] px-4 py-2.5 text-sm outline-none focus:border-[#c1502e]" />
+        </div>
+
+        <div>
+          <label class="mb-1 block text-sm font-medium text-stone-600">Categoría</label>
+          <select [(ngModel)]="productoForm.categoria.id" name="categoriaId" required
+            class="w-full rounded-xl border border-[#eae3d9] bg-white px-4 py-2.5 text-sm outline-none focus:border-[#c1502e]">
+            <option [value]="0">Seleccionar categoría</option>
+            @for(cat of categorias(); track cat.id) {
+              <option [value]="cat.id">{{ cat.nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-sm font-medium text-stone-600">URL de imagen</label>
+          <input type="text" [(ngModel)]="productoForm.imagen" name="imagen"
+            class="w-full rounded-xl border border-[#eae3d9] px-4 py-2.5 text-sm outline-none focus:border-[#c1502e]" />
+        </div>
+
+        <div class="flex gap-3 sm:col-span-2">
+          <button type="button" (click)="cancelarFormulario()"
+            class="rounded-xl border border-[#eae3d9] bg-white px-6 py-2.5 text-sm font-medium text-stone-700 transition hover:bg-[#f2ede6]">
+            Cancelar
+          </button>
+          <button type="submit"
+            class="rounded-xl bg-[#c1502e] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#a8451f]">
+            Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  @if(cargando()) {
+    <p class="mt-8 text-stone-500">Cargando productos...</p>
+  }
+
+  @if(!cargando() && productosFiltrados().length === 0) {
+    <div class="mt-8 rounded-2xl border border-[#eae3d9] bg-white p-10 text-center text-stone-500">
+      No hay productos.
+    </div>
+  }
+
+  @if(!cargando() && productosFiltrados().length > 0) {
+    <div class="mt-6 overflow-x-auto rounded-2xl border border-[#eae3d9] bg-white">
+      <table class="w-full text-left">
+        <thead class="bg-[#f7f4ef]">
+          <tr class="text-xs uppercase tracking-wide text-stone-500">
+            <th class="p-4">Producto</th>
+            <th class="p-4">Categoría</th>
+            <th class="p-4">Precio</th>
+            <th class="p-4">Stock</th>
+            <th class="p-4 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for(producto of productosFiltrados(); track producto.id) {
+            <tr class="border-t border-[#eae3d9]">
+              <td class="p-4">
+                <p class="font-bold text-stone-800">{{ producto.nombre }}</p>
+                <p class="max-w-xs text-sm text-stone-500 line-clamp-2">{{ producto.descripcion }}</p>
+              </td>
+              <td class="p-4">
+                <span class="rounded-full bg-[#e8efe3] px-3 py-1 text-xs font-semibold text-[#4f6b3f]">
+                  {{ producto.categoria.nombre }}
+                </span>
+              </td>
+              <td class="p-4 font-semibold text-stone-800">
+                $ {{ producto.precio | number:'1.0-0' }}
+              </td>
+              <td class="p-4">
+                <span
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold"
+                  [ngClass]="producto.stock < 10 ? 'bg-red-100 text-red-700' : 'bg-[#f2ede6] text-stone-700'">
+                  {{ producto.stock }}
+                </span>
+              </td>
+              <td class="p-4 text-right">
+                <div class="flex items-center justify-end gap-2">
+                  <button (click)="editarProducto(producto)"
+                    class="rounded-lg bg-[#f2ede6] px-3 py-1.5 text-sm font-medium text-stone-700 transition hover:bg-[#e5ddd0]">
+                    Editar
+                  </button>
+                  <button (click)="eliminarProducto(producto.id)"
+                    class="rounded-lg bg-red-50 px-3 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-100">
+                    Eliminar
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</section>

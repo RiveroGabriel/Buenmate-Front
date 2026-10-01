@@ -2,12 +2,12 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { DatosTransferencia } from '../models/datosTransferencia';
-
+import { environment } from '../../../environments/environments';
 @Injectable({
   providedIn: 'root'
 })
 export class DatosTransferenciaService {
-  private readonly API_URL = 'http://localhost:8080/api/datos-transferencia';
+  private readonly API_URL = `${environment.apiUrl}/datos-transferencia`;
 
   constructor(private http: HttpClient) {}
 

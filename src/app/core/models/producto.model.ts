@@ -12,3 +12,4 @@ export interface Producto {
   imagen?: string; // puede ser null o no venir
   categoria: Categoria;
 }
+

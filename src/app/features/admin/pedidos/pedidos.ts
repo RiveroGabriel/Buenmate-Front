@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PedidoService } from '../../../core/services/pedido.service';
@@ -13,9 +13,10 @@ import { PedidoResponseDTO } from '../../../core/models/pedido.model';
 export class Pedidos implements OnInit {
   private pedidoService = inject(PedidoService);
 
-  pedidos: PedidoResponseDTO[] = [];
-  cargando: boolean = true;
-  busqueda: string = '';
+  // Estado como signals: cada write dispara el re-render en zonaless.
+  pedidos = signal<PedidoResponseDTO[]>([]);
+  cargando = signal(true);
+  busqueda = signal('');
 
   ngOnInit(): void {
     this.cargarPedidos();
@@ -24,46 +25,38 @@ export class Pedidos implements OnInit {
   cargarPedidos(): void {
     this.pedidoService.obtenerPedidos().subscribe({
       next: (data) => {
-        this.pedidos = data;
-        this.cargando = false;
+        this.pedidos.set(data);
+        this.cargando.set(false);
       },
       error: (err) => {
-        this.cargando = false;
+        this.cargando.set(false);
         console.error(err);
       }
     });
   }
 
   // Pedidos filtrados por nombre o email del cliente.
-  get pedidosFiltrados(): PedidoResponseDTO[] {
-    const texto = this.busqueda.toLowerCase().trim();
+  pedidosFiltrados = computed(() => {
+    const texto = this.busqueda().toLowerCase().trim();
     if (texto === '') {
-      return this.pedidos;
+      return this.pedidos();
     }
-    return this.pedidos.filter(p =>
+    return this.pedidos().filter(p =>
       p.usuarioNombre?.toLowerCase().includes(texto) ||
       p.usuarioEmail?.toLowerCase().includes(texto)
     );
-  }
+  });
 
   // Estadísticas calculadas desde los pedidos.
-  get totalPedidos(): number {
-    return this.pedidos.length;
-  }
+  totalPedidos = computed(() => this.pedidos().length);
 
-  get pendientes(): number {
-    return this.pedidos.filter(p => p.estado === 'PENDIENTE').length;
-  }
+  pendientes = computed(() => this.pedidos().filter(p => p.estado === 'PENDIENTE').length);
 
-  get pagados(): number {
-    return this.pedidos.filter(p => p.estado === 'PAGADO').length;
-  }
+  pagados = computed(() => this.pedidos().filter(p => p.estado === 'PAGADO').length);
 
-  get ingresos(): number {
-    return this.pedidos
-      .filter(p => p.estado === 'PAGADO')
-      .reduce((suma, p) => suma + Number(p.total), 0);
-  }
+  ingresos = computed(() => this.pedidos()
+    .filter(p => p.estado === 'PAGADO')
+    .reduce((suma, p) => suma + Number(p.total), 0));
 
   marcarPagado(id: number): void {
     this.pedidoService.marcarComoPagado(id).subscribe({

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { adminGuard } from './core/guards/admin.guard';
 
 export const routes: Routes = [
   // Inicio: catálogo.
@@ -11,19 +12,17 @@ export const routes: Routes = [
 
   // Checkout protegido.
   {
-    path: 'checkout',
-    canActivate: [authGuard],
-    loadComponent: () => import('./features/checkout/checkout').then(m => m.Checkout)
+    path: 'checkout', canActivate: [authGuard], loadComponent: () => import('./features/checkout/checkout').then(m => m.Checkout)
   },
   {
-  path: 'pedido-creado',
-loadComponent: () => import('./features/checkout/features/pedido-creado').then(m => m.PedidoCreado)
+  path: 'pedido-creado', loadComponent: () => import('./features/checkout/features/pedido-creado').then(m => m.PedidoCreado)
   },
-  // Admin protegido.
+  // Admin protegido (solo usuarios con rol ADMIN).
   {
-    path: 'admin/pedidos',
-    canActivate: [authGuard],
-    loadComponent: () => import('./features/admin/pedidos/pedidos').then(m => m.Pedidos)
+    path: 'admin/pedidos', canActivate: [adminGuard], loadComponent: () => import('./features/admin/pedidos/pedidos').then(m => m.Pedidos)
+  },
+   {
+    path: 'admin/productos', canActivate: [adminGuard], loadComponent: () => import('./features/admin/pedidos/productos/productos').then(m => m.AdminProductos)
   },
 
   // Ruta comodín.

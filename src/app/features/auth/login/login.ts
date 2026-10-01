@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
@@ -16,7 +16,7 @@ export class Login {
   private router = inject(Router);
 
   loginForm: FormGroup;
-  errorMessage: string = '';
+  errorMessage = signal('');
 
   constructor() {
     this.loginForm = this.fb.group({
@@ -37,7 +37,7 @@ export class Login {
         this.router.navigate(['/']);
       },
       error: (error) => {
-        this.errorMessage = 'Email o contraseña incorrectos';
+        this.errorMessage.set('Email o contraseña incorrectos');
         console.error(error);
       }
     });

@@ -25,15 +25,15 @@
     <div class="flex flex-wrap items-center gap-2">
       <button
         (click)="seleccionarCategoria(null)"
-        [ngClass]="categoriaSeleccionada === null ? 'bg-[#c1502e] text-white' : 'bg-white text-stone-600 border border-[#eae3d9]'"
+        [ngClass]="categoriaSeleccionada() === null ? 'bg-[#c1502e] text-white' : 'bg-white text-stone-600 border border-[#eae3d9]'"
         class="rounded-full px-4 py-2 text-sm font-medium transition">
         Todos
       </button>
 
-      @for(cat of categorias; track cat.id) {
+      @for(cat of categorias(); track cat.id) {
         <button
           (click)="seleccionarCategoria(cat.id)"
-          [ngClass]="categoriaSeleccionada === cat.id ? 'bg-[#c1502e] text-white' : 'bg-white text-stone-600 border border-[#eae3d9]'"
+          [ngClass]="categoriaSeleccionada() === cat.id ? 'bg-[#c1502e] text-white' : 'bg-white text-stone-600 border border-[#eae3d9]'"
           class="rounded-full px-4 py-2 text-sm font-medium transition">
           {{ cat.nombre }}
         </button>
@@ -49,21 +49,21 @@
 
   </div>
 
-  @if(cargando) {
+  @if(cargando()) {
     <p class="mt-10 text-stone-500">Cargando productos...</p>
   }
 
-  @if(error) {
-    <p class="mt-10 text-red-600">{{ error }}</p>
+  @if(error()) {
+    <p class="mt-10 text-red-600">{{ error() }}</p>
   }
 
-  @if(!cargando && !error) {
-    @if(productosFiltrados.length === 0) {
+  @if(!cargando() && !error()) {
+    @if(productosFiltrados().length === 0) {
       <p class="mt-10 text-stone-500">No se encontraron productos.</p>
     }
 
     <div class="mt-8 grid gap-6 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
-      @for(producto of productosFiltrados; track producto.id) {
+      @for(producto of productosFiltrados(); track producto.id) {
         <div class="group flex flex-col overflow-hidden rounded-2xl border border-[#eae3d9] bg-white transition hover:shadow-lg">
 
           @if(producto.imagen) {

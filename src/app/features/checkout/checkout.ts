@@ -1,8 +1,7 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { CarritoService } from '../../../app/core/services/carrito.service';
-import { ItemCarrito } from '../../../app/core/models/carrito.model';
 import { PedidoService } from '../../core/services/pedido.service';
 import { PedidoRequest } from '../../../app/core/models/pedido.model';
 
@@ -12,28 +11,22 @@ import { PedidoRequest } from '../../../app/core/models/pedido.model';
   templateUrl: './checkout.html',
   styleUrl: './checkout.css'
 })
-export class Checkout implements OnInit {
-  private carritoService = inject(CarritoService);
+export class Checkout {
+  protected carritoService = inject(CarritoService);
   private pedidoService = inject(PedidoService);
   private router = inject(Router);
 
-  items: ItemCarrito[] = [];
-  total: number = 0;
-
-  ngOnInit(): void {
-    this.items = this.carritoService.obtenerCarrito();
-    this.total = this.carritoService.obtenerTotal();
-  }
+  // Señales del servicio: la UI reacciona sola a los cambios del carrito.
+  items = this.carritoService.carrito;
+  total = this.carritoService.total;
 
   vaciarCarrito(): void {
     this.carritoService.vaciarCarrito();
-    this.items = [];
-    this.total = 0;
   }
 
   crearPedido(): void {
     const pedido: PedidoRequest = {
-      items: this.items.map(item => ({
+      items: this.items().map(item => ({
         productoId: item.productoId,
         cantidad: item.cantidad
       }))
