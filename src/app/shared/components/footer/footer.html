@@ -1,46 +1,37 @@
-<footer class="border-t border-[#eae3d9] bg-white">
+<footer class="mt-16 border-t border-borde bg-superficie">
   <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-
-    <div class="grid gap-8 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
-
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
       <div>
-        <h3 class="flex items-center gap-2 text-xl font-black text-stone-800">
-          <span class="text-2xl">🧉</span> BuenMate
-        </h3>
-        <p class="mt-3 text-sm leading-relaxed text-stone-500">
-          Mates artesanales, bombillas y yerba premium. Hechos a mano con amor y tradición argentina.
-        </p>
+        <h2 class="text-xl font-bold tracking-tight text-texto">BuenMate</h2>
+        <p class="mt-3 max-w-sm text-sm leading-6 text-texto-suave">Mates y accesorios elegidos para acompañar cada momento.</p>
+        <label class="mt-6 flex max-w-md gap-2">
+          <span class="sr-only">Tu correo electrónico</span>
+          <input type="email" placeholder="Tu correo electrónico" class="min-w-0 flex-1 rounded-lg border border-borde bg-superficie px-3 py-2.5 text-sm text-texto outline-none transition duration-200 placeholder:text-texto-suave focus:border-acento focus:ring-2 focus:ring-acento/15" />
+          <button type="button" aria-label="Suscribirme al newsletter" class="grid h-10 w-10 place-items-center rounded-lg bg-acento text-lg font-semibold text-superficie transition duration-200 hover:bg-acento-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento focus-visible:ring-offset-2">→</button>
+        </label>
       </div>
 
       <div>
-        <h4 class="text-sm font-semibold uppercase tracking-wide text-stone-700">Tienda</h4>
-        <ul class="mt-3 space-y-2 text-sm text-stone-500">
-          <li><a routerLink="/" class="transition hover:text-[#c1502e]">Todos los productos</a></li>
-          <li><a routerLink="/checkout" class="transition hover:text-[#c1502e]">Carrito</a></li>
+        <h3 class="text-sm font-semibold text-texto">Categorías</h3>
+        <ul class="mt-4 space-y-3 text-sm text-texto-suave">
+          <li><a routerLink="/tienda" class="transition duration-200 hover:text-acento focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento">Mates</a></li>
+          <li><a routerLink="/tienda" class="transition duration-200 hover:text-acento focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento">Bombillas</a></li>
+          <li><a routerLink="/tienda" class="transition duration-200 hover:text-acento focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento">Accesorios</a></li>
         </ul>
       </div>
 
       <div>
-        <h4 class="text-sm font-semibold uppercase tracking-wide text-stone-700">Cuenta</h4>
-        <ul class="mt-3 space-y-2 text-sm text-stone-500">
-          <li><a routerLink="/login" class="transition hover:text-[#c1502e]">Iniciar sesión</a></li>
-          <li><a routerLink="/registro" class="transition hover:text-[#c1502e]">Crear cuenta</a></li>
-        </ul>
+        <h3 class="text-sm font-semibold text-texto">Contacto</h3>
+        <p class="mt-4 text-sm leading-6 text-texto-suave">Estamos para ayudarte a elegir tu próximo mate.</p>
+        <div class="mt-4 flex gap-5 text-sm font-medium text-texto">
+          <a href="https://instagram.com/" target="_blank" rel="noopener noreferrer" class="transition duration-200 hover:text-acento focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento">Instagram</a>
+          <a href="https://wa.me/?text=Hola%2C%20quiero%20consultar%20por%20BuenMate" target="_blank" rel="noopener noreferrer" class="transition duration-200 hover:text-acento focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento">WhatsApp</a>
+        </div>
       </div>
-
-      <div>
-        <h4 class="text-sm font-semibold uppercase tracking-wide text-stone-700">Contacto</h4>
-        <ul class="mt-3 space-y-2 text-sm text-stone-500">
-          <li>Instagram</li>
-          <li>WhatsApp</li>
-        </ul>
-      </div>
-
     </div>
 
-    <div class="mt-10 border-t border-[#eae3d9] pt-6 text-center text-xs text-stone-400">
-      🧉 BuenMate © 2026
+    <div class="mt-10 border-t border-borde pt-5 text-center text-xs text-texto-suave">
+      BuenMate © 2026 · Hecho para compartir
     </div>
-
   </div>
 </footer>

@@ -1,0 +1,41 @@
+<main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+  <a routerLink="/" class="inline-flex items-center gap-2 text-sm font-medium text-texto-suave transition duration-200 hover:text-acento focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento">
+    <span aria-hidden="true">←</span> Volver a productos
+  </a>
+
+  @if(cargando()) {
+    <div class="mt-6 rounded-xl border border-borde bg-superficie px-6 py-14 text-center text-sm text-texto-suave">Cargando producto...</div>
+  }
+
+  @if(error()) {
+    <div role="alert" class="mt-6 rounded-xl border border-alerta/20 bg-alerta-fondo px-5 py-4 text-sm text-alerta">No pudimos cargar este producto. Probá de nuevo más tarde.</div>
+  }
+
+  @if(!cargando() && !error()) {
+    @if(producto(); as item) {
+      <section class="mt-6 grid items-start gap-8 lg:grid-cols-2 lg:gap-14">
+        <div class="overflow-hidden rounded-xl border border-borde bg-superficie">
+          @if(item.imagen) {
+            <img [src]="item.imagen" [alt]="item.nombre" class="aspect-square w-full object-cover">
+          } @else {
+            <div class="flex aspect-square items-center justify-center bg-fondo text-sm text-texto-suave">Sin imagen</div>
+          }
+        </div>
+
+        <div class="py-2 sm:py-5">
+          <p class="text-sm font-medium text-acento">{{ item.categoria.nombre }}</p>
+          <h1 class="mt-2 text-3xl font-bold tracking-tight text-texto sm:text-4xl">{{ item.nombre }}</h1>
+          <p class="mt-4 text-2xl font-bold text-texto">${{ item.precio }}</p>
+          <p class="mt-5 border-t border-borde pt-5 text-sm leading-7 text-texto-suave">{{ item.descripcion }}</p>
+          <p class="mt-4 text-sm text-texto-suave">Stock disponible: {{ item.stock }}</p>
+          <button (click)="agregarAlCarrito(item)" class="mt-7 w-full rounded-xl bg-acento px-5 py-3.5 text-sm font-semibold text-superficie transition duration-200 hover:bg-acento-hover active:scale-[.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento focus-visible:ring-offset-2 sm:w-auto sm:min-w-56">Agregar al carrito</button>
+        </div>
+      </section>
+    } @else {
+      <div class="mt-6 rounded-xl border border-borde bg-superficie px-6 py-14 text-center">
+        <h1 class="text-xl font-semibold text-texto">No encontramos ese producto</h1>
+        <p class="mt-2 text-sm text-texto-suave">Puede que ya no esté disponible.</p>
+      </div>
+    }
+  }
+</main>

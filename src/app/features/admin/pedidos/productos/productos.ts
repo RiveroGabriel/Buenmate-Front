@@ -22,6 +22,8 @@ export class AdminProductos implements OnInit {
   cargando = signal(true);
   busqueda = signal('');
 
+  
+
   // Estadísticas calculadas a partir de los productos.
   totalProductos = computed(() => this.productos().length);
   stockTotal = computed(() => this.productos().reduce((total, p) => total + p.stock, 0));
@@ -45,8 +47,19 @@ export class AdminProductos implements OnInit {
   // Control del formulario
   mostrarFormulario = signal(false);
   modoEdicion = signal(false);
+  
+
+
+
+
   // Objeto del formulario: lo maneja ngModel, no necesita ser signal.
   productoForm: Producto = this.nuevoProductoVacio();
+  // Archivo elegido en el selector; null significa que no se eligió una foto nueva.
+  archivoImagen: File | null = null;
+
+  // Mensaje para avisar si el tipo o el tamaño de la foto no son válidos.
+  errorImagen = signal('');
+
 
   ngOnInit(): void {
     this.cargarProductos();
@@ -93,25 +106,112 @@ export class AdminProductos implements OnInit {
     });
   }
 
+
+
+  // Controla si se muestra el campo para crear una categoría desde el modal.
+mostrarNuevaCategoria = signal(false);
+
+// Texto que se escribe en el campo de nueva categoría.
+// Es una propiedad normal porque se enlaza con ngModel.
+nuevaCategoriaNombre = '';
+
+// Estado y mensaje para informar el resultado de la petición.
+guardandoCategoria = signal(false);
+errorCategoria = signal('');
+
   // ===== FORMULARIO =====
 
-  abrirFormulario(): void {
-    this.mostrarFormulario.set(true);
-    this.modoEdicion.set(false);
-    this.productoForm = this.nuevoProductoVacio();
+ abrirFormulario(): void {
+  this.mostrarFormulario.set(true);
+  this.modoEdicion.set(false);
+  this.productoForm = this.nuevoProductoVacio();
+
+  // Empieza el formulario nuevo sin una imagen ni errores anteriores.
+  this.archivoImagen = null;
+  this.errorImagen.set('');
+}
+
+editarProducto(producto: Producto): void {
+  this.mostrarFormulario.set(true);
+  this.modoEdicion.set(true);
+  this.productoForm = { ...producto, categoria: { ...producto.categoria } };
+
+  // No reemplaza la imagen actual hasta que elijas otra.
+  this.archivoImagen = null;
+  this.errorImagen.set('');
+}
+
+cancelarFormulario(): void {
+  this.mostrarFormulario.set(false);
+  this.productoForm = this.nuevoProductoVacio();
+
+  // Descarta la imagen elegida si se cancela.
+  this.archivoImagen = null;
+  this.errorImagen.set('');
+}
+
+
+  // Crea la categoría con el nombre ingresado y selecciona la respuesta del backend.
+crearCategoria(): void {
+  const nombre = this.nuevaCategoriaNombre.trim();
+
+  // No enviamos nombres vacíos.
+  if (!nombre) {
+    this.errorCategoria.set('Ingresá un nombre para la categoría.');
+    return;
   }
 
-  editarProducto(producto: Producto): void {
-    this.mostrarFormulario.set(true);
-    this.modoEdicion.set(true);
-    // Copiamos el producto para no modificar la lista directamente.
-    this.productoForm = { ...producto, categoria: { ...producto.categoria } };
+  this.guardandoCategoria.set(true);
+  this.errorCategoria.set('');
+
+  this.categoriaService.crearCategoria(nombre).subscribe({
+    next: (categoria) => {
+      // Agregamos la categoría devuelta a la lista para que aparezca en el selector.
+      this.categorias.update(categorias => [...categorias, categoria]);
+
+      // La dejamos seleccionada para el producto que se está creando/editando.
+      this.productoForm.categoria = categoria;
+
+      this.nuevaCategoriaNombre = '';
+      this.mostrarNuevaCategoria.set(false);
+      this.guardandoCategoria.set(false);
+    },
+    error: (err) => {
+      console.error(err);
+      this.errorCategoria.set('No se pudo crear la categoría. Puede que ya exista.');
+      this.guardandoCategoria.set(false);
+    }
+  });
+}
+
+
+// Valida el archivo elegido antes de permitir su subida.
+seleccionarImagen(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  const archivo = input.files?.[0];
+
+  // Si se canceló el selector, no cambiamos la selección anterior.
+  if (!archivo) {
+    return;
   }
 
-  cancelarFormulario(): void {
-    this.mostrarFormulario.set(false);
-    this.productoForm = this.nuevoProductoVacio();
+  const extensionesPermitidas = ['jpg', 'jpeg', 'png', 'webp'];
+  const extension = archivo.name.split('.').pop()?.toLowerCase() ?? '';
+  const esImagen = archivo.type.startsWith('image/');
+  const pesaMenosDe5MB = archivo.size <= 5 * 1024 * 1024;
+
+  this.errorImagen.set('');
+
+  if (!esImagen || !extensionesPermitidas.includes(extension) || !pesaMenosDe5MB) {
+    this.archivoImagen = null;
+    this.errorImagen.set('Elegí una imagen JPG, PNG o WEBP de hasta 5 MB.');
+    input.value = ''; // Permite volver a elegir el mismo archivo después del error.
+    return;
   }
+
+  this.archivoImagen = archivo;
+}
+
 
   guardarProducto(): void {
     // Armamos el objeto con la categoría completa seleccionada.

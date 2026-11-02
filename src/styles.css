@@ -1,12 +1,29 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
+
+@theme {
+  --color-acento: #c2410c;
+  --color-acento-hover: #9a3412;
+  --color-fondo: #f8f8f7;
+  --color-superficie: #ffffff;
+  --color-borde: #e7e5e4;
+  --color-texto: #171717;
+  --color-texto-suave: #737373;
+  --color-exito: #15803d;
+  --color-exito-fondo: #f0fdf4;
+  --color-alerta: #b91c1c;
+  --color-alerta-fondo: #fef2f2;
+  --color-whatsapp: #25d366;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
 
 html,
 body {
   margin: 0;
   min-height: 100%;
-  background-color: #faf8f4;
-  color: #3f3a33;
-  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--font-sans);
 }
 
 app-root,
@@ -17,4 +34,9 @@ app-footer {
 
 html {
   scroll-behavior: smooth;
+}
+
+::selection {
+  background: var(--color-acento);
+  color: var(--color-superficie);
 }

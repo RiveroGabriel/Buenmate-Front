@@ -16,4 +16,8 @@ export class CategoriaService {
   obtenerCategorias(): Observable<Categoria[]> {
     return this.http.get<Categoria[]>(this.API_URL);
   }
+
+  crearCategoria(nombre: string): Observable<Categoria>{
+    return this.http.post<Categoria>(this.API_URL, {nombre});
+  }
 }

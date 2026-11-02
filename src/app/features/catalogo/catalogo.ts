@@ -4,10 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { ProductoService } from '../../../app/core/services/productoService';
 import { CarritoService } from '../../../app/core/services/carrito.service';
 import { Producto, Categoria } from '../../../app/core/models/producto.model';
+import { RouterLink } from '@angular/router'; 
 
 @Component({
   selector: 'app-catalogo',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule,RouterLink],
   templateUrl: './catalogo.html',
   styleUrl: './catalogo.css'
 })
@@ -46,7 +47,7 @@ export class Catalogo implements OnInit {
   });
 
   ngOnInit(): void {
-    this.productoService.obtenerProductos().subscribe({
+    this.productoService.obtenerProductosActivos().subscribe({
       next: (data) => {
         this.productos.set(data);
         this.cargando.set(false);

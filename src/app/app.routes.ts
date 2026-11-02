@@ -3,8 +3,9 @@ import { authGuard } from './core/guards/auth.guard';
 import { adminGuard } from './core/guards/admin.guard';
 
 export const routes: Routes = [
-  // Inicio: catálogo.
-  { path: '', loadComponent: () => import('./features/catalogo/catalogo').then(m => m.Catalogo) },
+  { path: '', loadComponent: () => import('./features/inicio').then(m => m.Inicio) },
+  { path: 'tienda', loadComponent: () => import('./features/catalogo/catalogo').then(m => m.Catalogo) },
+  { path: 'productos/:id', loadComponent: () => import('./features/catalogo/producto-detalle').then(m => m.ProductoDetalle) },
 
   // Auth.
   { path: 'login', loadComponent: () => import('./features/auth/login/login').then(m => m.Login) },
@@ -24,6 +25,8 @@ export const routes: Routes = [
    {
     path: 'admin/productos', canActivate: [adminGuard], loadComponent: () => import('./features/admin/pedidos/productos/productos').then(m => m.AdminProductos)
   },
+
+
 
   // Ruta comodín.
   { path: '**', redirectTo: '', pathMatch: 'full' }

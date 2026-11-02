@@ -1,102 +1,86 @@
-<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+<main class="min-h-[60vh] bg-fondo text-texto">
+  <section id="productos" class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <div class="flex flex-col gap-5 border-b border-borde pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="text-sm font-medium text-acento">BuenMate / Tienda</p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight text-texto sm:text-4xl">Todos los productos</h1>
+        <p class="mt-2 text-sm text-texto-suave">Encontrá tu próximo mate favorito.</p>
+      </div>
+      <label class="relative block w-full sm:max-w-xs">
+        <span class="sr-only">Buscar productos</span>
+        <svg viewBox="0 0 24 24" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-texto-suave" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m16 16 4 4"></path></svg>
+        <input type="text" [(ngModel)]="busqueda" placeholder="Buscar productos" class="w-full rounded-lg border border-borde bg-superficie py-2.5 pl-9 pr-3 text-sm text-texto outline-none transition duration-200 placeholder:text-texto-suave focus:border-acento focus:ring-2 focus:ring-acento/15" />
+      </label>
+    </div>
 
-  <!-- Hero -->
-  <div class="relative overflow-hidden rounded-3xl bg-[#6f4529] p-10 text-white sm:p-14">
-    <h1 class="max-w-lg text-4xl font-black leading-tight sm:text-5xl">
-      El mate que merecés
-    </h1>
-    <p class="mt-4 max-w-md text-white/80">
-      Mates artesanales, bombillas y yerba premium. Hechos a mano con amor y tradición argentina.
-    </p>
-    <a href="#productos" class="mt-7 inline-block rounded-xl bg-[#c1502e] px-7 py-3 font-semibold text-white transition hover:bg-[#a8451f]">
-      Ver productos
-    </a>
-  </div>
-
-  <!-- Título -->
-  <div class="mt-14 text-center">
-    <h2 class="text-3xl font-black text-stone-800">Nuestros Productos</h2>
-    <p class="mt-2 text-sm text-stone-500">Artesanía argentina de la más alta calidad</p>
-  </div>
-
-  <!-- Filtros -->
-  <div id="productos" class="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-
-    <div class="flex flex-wrap items-center gap-2">
-      <button
-        (click)="seleccionarCategoria(null)"
-        [ngClass]="categoriaSeleccionada() === null ? 'bg-[#c1502e] text-white' : 'bg-white text-stone-600 border border-[#eae3d9]'"
-        class="rounded-full px-4 py-2 text-sm font-medium transition">
-        Todos
-      </button>
-
+    <div class="mt-6 flex gap-2 overflow-x-auto pb-2 md:hidden">
+      <button (click)="seleccionarCategoria(null)" [ngClass]="categoriaSeleccionada() === null ? 'border-acento bg-acento text-superficie' : 'border-borde bg-superficie text-texto-suave'" class="shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento">Todas</button>
       @for(cat of categorias(); track cat.id) {
-        <button
-          (click)="seleccionarCategoria(cat.id)"
-          [ngClass]="categoriaSeleccionada() === cat.id ? 'bg-[#c1502e] text-white' : 'bg-white text-stone-600 border border-[#eae3d9]'"
-          class="rounded-full px-4 py-2 text-sm font-medium transition">
-          {{ cat.nombre }}
-        </button>
+        <button (click)="seleccionarCategoria(cat.id)" [ngClass]="categoriaSeleccionada() === cat.id ? 'border-acento bg-acento text-superficie' : 'border-borde bg-superficie text-texto-suave'" class="shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento">{{ cat.nombre }}</button>
       }
     </div>
 
-    <input
-      type="text"
-      [(ngModel)]="busqueda"
-      placeholder="🔍 Buscar..."
-      class="w-full rounded-xl border border-[#eae3d9] bg-white px-4 py-2.5 text-sm text-stone-700 outline-none transition focus:border-[#c1502e] lg:w-72"
-    />
+    <div class="mt-6 grid items-start gap-7 md:grid-cols-[210px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)]">
+      <aside class="hidden rounded-xl border border-borde bg-superficie p-4 md:block">
+        <h2 class="text-sm font-semibold text-texto">Categorías</h2>
+        <div class="mt-3 grid gap-1">
+          <button (click)="seleccionarCategoria(null)" [ngClass]="categoriaSeleccionada() === null ? 'bg-acento/5 font-semibold text-acento' : 'text-texto-suave hover:bg-fondo hover:text-texto'" class="rounded-lg px-3 py-2.5 text-left text-sm transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento">Todas</button>
+          @for(cat of categorias(); track cat.id) {
+            <button (click)="seleccionarCategoria(cat.id)" [ngClass]="categoriaSeleccionada() === cat.id ? 'bg-acento/5 font-semibold text-acento' : 'text-texto-suave hover:bg-fondo hover:text-texto'" class="rounded-lg px-3 py-2.5 text-left text-sm transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento">{{ cat.nombre }}</button>
+          }
+        </div>
+      </aside>
 
-  </div>
+      <section aria-label="Listado de productos">
+        <div class="mb-4 flex items-center justify-between text-sm text-texto-suave">
+          <span>{{ productosFiltrados().length }} productos</span>
+        </div>
 
-  @if(cargando()) {
-    <p class="mt-10 text-stone-500">Cargando productos...</p>
-  }
+        @if(cargando()) {
+          <div class="flex min-h-64 flex-col items-center justify-center rounded-xl border border-borde bg-superficie px-6 py-12 text-center">
+            <span class="text-3xl" aria-hidden="true">⌛</span>
+            <p class="mt-3 text-sm text-texto-suave">Cargando productos...</p>
+          </div>
+        }
 
-  @if(error()) {
-    <p class="mt-10 text-red-600">{{ error() }}</p>
-  }
+        @if(error()) {
+          <div role="alert" class="rounded-xl border border-alerta/20 bg-alerta-fondo px-5 py-4 text-sm text-alerta">{{ error() }}</div>
+        }
 
-  @if(!cargando() && !error()) {
-    @if(productosFiltrados().length === 0) {
-      <p class="mt-10 text-stone-500">No se encontraron productos.</p>
-    }
-
-    <div class="mt-8 grid gap-6 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
-      @for(producto of productosFiltrados(); track producto.id) {
-        <div class="group flex flex-col overflow-hidden rounded-2xl border border-[#eae3d9] bg-white transition hover:shadow-lg">
-
-          @if(producto.imagen) {
-            <img [src]="producto.imagen" [alt]="producto.nombre" class="h-52 w-full object-cover transition duration-300 group-hover:scale-105">
-          } @else {
-            <div class="flex h-52 w-full items-center justify-center bg-[#f2ede6] text-sm text-stone-400">
-              Sin imagen
+        @if(!cargando() && !error()) {
+          @if(productosFiltrados().length === 0) {
+            <div class="rounded-xl border border-borde bg-superficie px-6 py-12 text-center">
+              <span class="text-3xl" aria-hidden="true">🔎</span>
+              <p class="mt-3 font-semibold text-texto">No encontramos productos</p>
+              <p class="mt-1 text-sm text-texto-suave">Probá con otra búsqueda o categoría.</p>
             </div>
           }
 
-          <div class="flex flex-1 flex-col p-5">
-            <span class="inline-block w-fit rounded-full bg-[#e8efe3] px-3 py-1 text-xs font-semibold text-[#4f6b3f]">
-              {{ producto.categoria.nombre }}
-            </span>
-
-            <h3 class="mt-3 text-base font-bold text-stone-800">{{ producto.nombre }}</h3>
-            <p class="mt-1 flex-1 text-sm text-stone-500 line-clamp-2">{{ producto.descripcion }}</p>
-
-            <div class="mt-4 flex items-center justify-between">
-              <span class="text-lg font-black text-stone-800">${{ producto.precio }}</span>
-              <span class="rounded-full bg-[#f2ede6] px-3 py-1 text-xs text-stone-500">Stock: {{ producto.stock }}</span>
-            </div>
-
-            <button
-              (click)="agregarAlCarrito(producto)"
-              class="mt-4 w-full rounded-xl bg-[#c1502e] py-2.5 text-sm font-semibold text-white transition hover:bg-[#a8451f] active:scale-[.98]">
-              Agregar
-            </button>
+          <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+            @for(producto of productosFiltrados(); track producto.id) {
+              <article class="group min-w-0 overflow-hidden rounded-xl border border-borde bg-superficie transition duration-200 hover:shadow-md hover:shadow-texto/5">
+                <a [routerLink]="['/productos', producto.id]" class="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-acento" [attr.aria-label]="'Ver ' + producto.nombre">
+                  <div class="aspect-square overflow-hidden bg-fondo">
+                    @if(producto.imagen) {
+                      <img [src]="producto.imagen" [alt]="producto.nombre" class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
+                    } @else {
+                      <div class="flex h-full items-center justify-center text-sm text-texto-suave">Sin imagen</div>
+                    }
+                  </div>
+                  <div class="px-3 pt-3 sm:px-4">
+                    <p class="text-xs text-texto-suave">{{ producto.categoria.nombre }}</p>
+                    <h2 class="mt-1 min-h-10 line-clamp-2 text-sm font-semibold text-texto sm:text-base">{{ producto.nombre }}</h2>
+                  </div>
+                </a>
+                <div class="px-3 pb-3 sm:px-4 sm:pb-4">
+                  <p class="mt-2 font-semibold text-texto">${{ producto.precio }}</p>
+                  <button (click)="agregarAlCarrito(producto)" class="mt-3 w-full rounded-xl bg-acento px-3 py-2.5 text-sm font-semibold text-superficie transition duration-200 hover:bg-acento-hover active:scale-[.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento focus-visible:ring-offset-2">Agregar</button>
+                </div>
+              </article>
+            }
           </div>
-
-        </div>
-      }
+        }
+      </section>
     </div>
-  }
-
-</section>
+  </section>
+</main>
