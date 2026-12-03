@@ -5,6 +5,6 @@ export interface ItemCarrito {
   productoId: number;
   nombre: string;
   precio: number;
-  imagen?: string;
+  imagenUrl?: string | null; // El backend puede devolver una URL o null si no hay foto.
   cantidad: number;
 }

@@ -49,6 +49,11 @@ export class ProductoDetalle implements OnInit {
   }
 
   agregarAlCarrito(producto: Producto): void {
-    this.carritoService.agregarProducto(producto);
+    if (!this.carritoService.agregarProducto(producto)) {
+      alert(`No hay más stock disponible de ${producto.nombre}.`);
+      return;
+    }
+
+    alert(`${producto.nombre} agregado al carrito`);
   }
 }

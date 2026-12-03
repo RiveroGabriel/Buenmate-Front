@@ -4,11 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { ProductoService } from '../../../app/core/services/productoService';
 import { CarritoService } from '../../../app/core/services/carrito.service';
 import { Producto, Categoria } from '../../../app/core/models/producto.model';
-import { RouterLink } from '@angular/router'; 
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-catalogo',
-  imports: [CommonModule, FormsModule,RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './catalogo.html',
   styleUrl: './catalogo.css'
 })
@@ -39,10 +39,19 @@ export class Catalogo implements OnInit {
   // Productos filtrados por categoría y por texto de búsqueda.
   productosFiltrados = computed(() => {
     const texto = this.busqueda().toLowerCase().trim();
-    return this.productos().filter(p => {
-      const coincideCategoria = this.categoriaSeleccionada() === null || p.categoria?.id === this.categoriaSeleccionada();
-      const coincideBusqueda = texto === '' || p.nombre.toLowerCase().includes(texto);
-      return coincideCategoria && coincideBusqueda;
+
+    return this.productos().filter(producto => {
+      // En la tienda pública mostramos solo productos disponibles.
+      const tieneStock = producto.stock > 0;
+
+      const coincideCategoria =
+        this.categoriaSeleccionada() === null ||
+        producto.categoria?.id === this.categoriaSeleccionada();
+
+      const coincideBusqueda =
+        texto === '' || producto.nombre.toLowerCase().includes(texto);
+
+      return tieneStock && coincideCategoria && coincideBusqueda;
     });
   });
 
@@ -65,7 +74,12 @@ export class Catalogo implements OnInit {
   }
 
   agregarAlCarrito(producto: Producto): void {
-    this.carritoService.agregarProducto(producto);
+    if (!this.carritoService.agregarProducto(producto)) {
+      alert(`No hay más stock disponible de ${producto.nombre}.`);
+      return;
+    }
+
     alert(`${producto.nombre} agregado al carrito`);
   }
+
 }

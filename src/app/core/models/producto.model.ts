@@ -9,7 +9,7 @@ export interface Producto {
   descripcion: string;
   precio: number;
   stock: number;
-  imagen?: string; // puede ser null o no venir
-  categoria: Categoria;
+  imagenUrl?: string | null; // El backend puede devolver una URL o null si no hay foto.
+  categoria: Categoria | null;
 }
 

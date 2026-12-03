@@ -22,12 +22,15 @@
   }
 
   @if(items().length > 0) {
+    @if(errorPedido()) {
+      <div role="alert" class="mt-6 rounded-xl border border-alerta/20 bg-alerta-fondo px-5 py-4 text-sm text-alerta">{{ errorPedido() }}</div>
+    }
     <div class="grid items-start gap-8 pt-7 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div class="divide-y divide-borde rounded-xl border border-borde bg-superficie px-4 sm:px-6">
         @for(item of items(); track item.productoId) {
           <article class="grid grid-cols-[80px_minmax(0,1fr)] gap-4 py-5 sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-6">
-            @if(item.imagen) {
-              <img [src]="item.imagen" [alt]="item.nombre" class="aspect-square w-full rounded-xl bg-fondo object-cover">
+            @if(item.imagenUrl) {
+              <img [src]="item.imagenUrl" [alt]="item.nombre" class="aspect-square w-full rounded-xl bg-fondo object-cover">
             } @else {
               <div class="grid aspect-square place-items-center rounded-xl bg-fondo text-3xl" aria-hidden="true">🧉</div>
             }
@@ -35,7 +38,15 @@
               <div class="min-w-0">
                 <h2 class="line-clamp-2 font-semibold text-texto">{{ item.nombre }}</h2>
                 <p class="mt-1 text-sm text-texto-suave">${{ item.precio }} por unidad</p>
-                <p class="mt-3 text-sm text-texto-suave">Cantidad: {{ item.cantidad }}</p>
+                <div class="mt-3 flex flex-wrap items-center gap-3 text-sm">
+                  <span class="text-texto-suave">Cantidad: {{ item.cantidad }}</span>
+                  <button type="button" (click)="carritoService.quitarUnidad(item.productoId)"
+                    [attr.aria-label]="'Quitar una unidad de ' + item.nombre"
+                    class="rounded-lg border border-borde px-2 py-1 text-texto transition hover:bg-fondo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento">−</button>
+                  <button type="button" (click)="carritoService.eliminarProducto(item.productoId)"
+                    [attr.aria-label]="'Quitar ' + item.nombre + ' del carrito'"
+                    class="text-xs font-medium text-alerta transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-alerta">Quitar producto</button>
+                </div>
               </div>
               <p class="font-semibold text-texto">${{ item.precio * item.cantidad }}</p>
             </div>

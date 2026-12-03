@@ -18,7 +18,12 @@ export class Inicio implements OnInit {
   ngOnInit(): void {
     this.productoService.obtenerProductosActivos().subscribe({
       next: productos => {
-        this.productosDestacados.set(productos.slice(0, 3));
+        // Inicio solo promociona productos disponibles.
+        this.productosDestacados.set(
+          productos
+            .filter(producto => producto.stock > 0)
+            .slice(0, 3)
+        );
         this.cargando.set(false);
       },
       error: error => {

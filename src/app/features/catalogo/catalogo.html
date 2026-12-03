@@ -61,14 +61,14 @@
               <article class="group min-w-0 overflow-hidden rounded-xl border border-borde bg-superficie transition duration-200 hover:shadow-md hover:shadow-texto/5">
                 <a [routerLink]="['/productos', producto.id]" class="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-acento" [attr.aria-label]="'Ver ' + producto.nombre">
                   <div class="aspect-square overflow-hidden bg-fondo">
-                    @if(producto.imagen) {
-                      <img [src]="producto.imagen" [alt]="producto.nombre" class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
+                    @if(producto.imagenUrl) {
+                      <img [src]="producto.imagenUrl" [alt]="producto.nombre" class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
                     } @else {
                       <div class="flex h-full items-center justify-center text-sm text-texto-suave">Sin imagen</div>
                     }
                   </div>
                   <div class="px-3 pt-3 sm:px-4">
-                    <p class="text-xs text-texto-suave">{{ producto.categoria.nombre }}</p>
+                    <p class="text-xs text-texto-suave">{{ producto.categoria?.nombre ?? 'Sin categoría' }}</p>
                     <h2 class="mt-1 min-h-10 line-clamp-2 text-sm font-semibold text-texto sm:text-base">{{ producto.nombre }}</h2>
                   </div>
                 </a>

@@ -15,20 +15,24 @@
     @if(producto(); as item) {
       <section class="mt-6 grid items-start gap-8 lg:grid-cols-2 lg:gap-14">
         <div class="overflow-hidden rounded-xl border border-borde bg-superficie">
-          @if(item.imagen) {
-            <img [src]="item.imagen" [alt]="item.nombre" class="aspect-square w-full object-cover">
+          @if(item.imagenUrl) {
+            <img [src]="item.imagenUrl" [alt]="item.nombre" class="aspect-square w-full object-cover">
           } @else {
             <div class="flex aspect-square items-center justify-center bg-fondo text-sm text-texto-suave">Sin imagen</div>
           }
         </div>
 
         <div class="py-2 sm:py-5">
-          <p class="text-sm font-medium text-acento">{{ item.categoria.nombre }}</p>
+          <p class="text-sm font-medium text-acento">{{ item.categoria?.nombre ?? 'Sin categoría' }}</p>
           <h1 class="mt-2 text-3xl font-bold tracking-tight text-texto sm:text-4xl">{{ item.nombre }}</h1>
           <p class="mt-4 text-2xl font-bold text-texto">${{ item.precio }}</p>
           <p class="mt-5 border-t border-borde pt-5 text-sm leading-7 text-texto-suave">{{ item.descripcion }}</p>
-          <p class="mt-4 text-sm text-texto-suave">Stock disponible: {{ item.stock }}</p>
-          <button (click)="agregarAlCarrito(item)" class="mt-7 w-full rounded-xl bg-acento px-5 py-3.5 text-sm font-semibold text-superficie transition duration-200 hover:bg-acento-hover active:scale-[.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento focus-visible:ring-offset-2 sm:w-auto sm:min-w-56">Agregar al carrito</button>
+          @if(item.stock > 0) {
+            <p class="mt-4 text-sm text-texto-suave">Stock disponible: {{ item.stock }}</p>
+          } @else {
+            <p role="status" class="mt-4 rounded-lg bg-alerta-fondo px-4 py-3 text-sm font-medium text-alerta">No hay stock disponible de este producto.</p>
+          }
+          <button (click)="agregarAlCarrito(item)" [disabled]="item.stock <= 0" class="mt-7 w-full rounded-xl bg-acento px-5 py-3.5 text-sm font-semibold text-superficie transition duration-200 hover:bg-acento-hover active:scale-[.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-texto-suave sm:w-auto sm:min-w-56">{{ item.stock > 0 ? 'Agregar al carrito' : 'Sin stock' }}</button>
         </div>
       </section>
     } @else {

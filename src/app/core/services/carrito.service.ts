@@ -33,14 +33,22 @@ export class CarritoService {
     this.items.set(items);
   }
 
-  // Agrega un producto al carrito. Si ya existe, suma 1 a la cantidad.
-  agregarProducto(producto: Producto): void {
+  // Agrega un producto solo si queda stock para otra unidad.
+  agregarProducto(producto: Producto): boolean {
+    if (producto.stock <= 0) {
+      return false;
+    }
+
     // Leemos del storage para trabajar con copias frescas.
     const carrito = this.leerDelStorage();
 
     const itemExistente = carrito.find(item => item.productoId === producto.id);
 
     if (itemExistente) {
+      if (itemExistente.cantidad >= producto.stock) {
+        return false;
+      }
+
       // Si ya está, aumentamos la cantidad.
       itemExistente.cantidad++;
     } else {
@@ -49,11 +57,31 @@ export class CarritoService {
         productoId: producto.id,
         nombre: producto.nombre,
         precio: producto.precio,
-        imagen: producto.imagen,
+        imagenUrl: producto.imagenUrl,
         cantidad: 1
       });
     }
     this.guardarCarrito(carrito);
+    return true;
+  }
+
+  quitarUnidad(productoId: number): void {
+    const carrito = this.leerDelStorage();
+    const item = carrito.find(item => item.productoId === productoId);
+    if (!item) return;
+
+    if (item.cantidad <= 1) {
+      this.guardarCarrito(carrito.filter(item => item.productoId !== productoId));
+      return;
+    }
+
+    item.cantidad--;
+    this.guardarCarrito(carrito);
+  }
+
+  eliminarProducto(productoId: number): void {
+    const carrito = this.leerDelStorage();
+    this.guardarCarrito(carrito.filter(item => item.productoId !== productoId));
   }
 
   // Vacía el carrito.

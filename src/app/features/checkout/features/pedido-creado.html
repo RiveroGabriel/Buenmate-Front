@@ -25,7 +25,9 @@
           <div class="mt-6">
             <h2 class="text-lg font-semibold text-texto">Datos para transferir</h2>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
-              <div><p class="text-xs text-texto-suave">Titular</p><p class="mt-1 text-sm font-medium text-texto">{{ datosTrans.titular }}</p></div>
+              @if(datosTrans.titular) {
+                <div><p class="text-xs text-texto-suave">Titular</p><p class="mt-1 text-sm font-medium text-texto">{{ datosTrans.titular }}</p></div>
+              }
               <div><p class="text-xs text-texto-suave">Alias</p><p class="mt-1 text-sm font-medium text-texto">{{ datosTrans.alias }}</p></div>
               <div class="sm:col-span-2"><p class="text-xs text-texto-suave">CBU</p><p class="mt-1 break-all text-sm font-medium text-texto">{{ datosTrans.cbu }}</p></div>
             </div>
