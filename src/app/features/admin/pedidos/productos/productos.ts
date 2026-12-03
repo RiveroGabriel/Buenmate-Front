@@ -53,7 +53,7 @@ export class AdminProductos implements OnInit {
 
 
   // Objeto del formulario: lo maneja ngModel, no necesita ser signal.
-  productoForm: Producto = this.nuevoProductoVacio();
+  productoForm: Producto & { categoria: Categoria } = this.nuevoProductoVacio();
   // Archivo elegido en el selector; null significa que no se eligió una foto nueva.
   archivoImagen: File | null = null;
 
@@ -67,14 +67,14 @@ export class AdminProductos implements OnInit {
   }
 
   // Crea un producto vacío para el formulario.
-  private nuevoProductoVacio(): Producto {
+  private nuevoProductoVacio(): Producto & { categoria: Categoria } {
     return {
       id: 0,
       nombre: '',
       descripcion: '',
       precio: 0,
       stock: 0,
-      imagen: '',
+      imagenUrl: '',
       categoria: { id: 0, nombre: '' }
     };
   }
@@ -134,7 +134,10 @@ errorCategoria = signal('');
 editarProducto(producto: Producto): void {
   this.mostrarFormulario.set(true);
   this.modoEdicion.set(true);
-  this.productoForm = { ...producto, categoria: { ...producto.categoria } };
+  this.productoForm = {
+    ...producto,
+    categoria: producto.categoria ? { ...producto.categoria } : { id: 0, nombre: '' }
+  };
 
   // No reemplaza la imagen actual hasta que elijas otra.
   this.archivoImagen = null;
@@ -214,40 +217,60 @@ seleccionarImagen(event: Event): void {
 
 
   guardarProducto(): void {
-    // Armamos el objeto con la categoría completa seleccionada.
-    const categoriaSeleccionada = this.categorias().find(
-      c => c.id === this.productoForm.categoria.id
-    ) || this.productoForm.categoria;
+  // Preparamos el producto con la categoría seleccionada.
+  const categoriaSeleccionada = this.categorias().find(
+    categoria => categoria.id === this.productoForm.categoria.id
+  ) || this.productoForm.categoria;
 
-    const productoParaEnviar: Producto = {
-      ...this.productoForm,
-      categoria: categoriaSeleccionada
-    };
+  const productoParaEnviar: Producto = {
+    ...this.productoForm,
+    categoria: categoriaSeleccionada
+  };
 
-    if (this.modoEdicion()) {
-      this.productoService.actualizarProducto(productoParaEnviar.id, productoParaEnviar).subscribe({
-        next: () => {
-          this.cargarProductos();
-          this.cancelarFormulario();
-        },
-        error: (err) => {
-          console.error(err);
-          alert('Error al actualizar el producto');
-        }
-      });
-    } else {
-      this.productoService.crearProducto(productoParaEnviar).subscribe({
-        next: () => {
-          this.cargarProductos();
-          this.cancelarFormulario();
-        },
-        error: (err) => {
-          console.error(err);
-          alert('Error al crear el producto');
-        }
-      });
-    }
+  // Esta función guarda el producto después de tener lista la imagen,
+  // o directamente si no se seleccionó una nueva.
+  const guardarEnBackend = (producto: Producto): void => {
+    const solicitud = this.modoEdicion()
+      ? this.productoService.actualizarProducto(producto.id, producto)
+      : this.productoService.crearProducto(producto);
+
+    solicitud.subscribe({
+      next: () => {
+        this.cargarProductos();
+        this.cancelarFormulario();
+      },
+      error: (err) => {
+        console.error(err);
+        alert(this.modoEdicion()
+          ? 'Error al actualizar el producto'
+          : 'Error al crear el producto');
+      }
+    });
+  };
+
+  // Sin archivo nuevo, conserva producto.imagenUrl y guarda normalmente.
+  if (!this.archivoImagen) {
+    guardarEnBackend(productoParaEnviar);
+    return;
   }
+
+  // Primero envía el archivo como multipart/form-data al backend.
+  this.errorImagen.set('');
+  this.productoService.subirImagen(this.archivoImagen).subscribe({
+    next: (imagenUrl) => {
+      // La respuesta contiene la URL que el backend espera en imagenUrl.
+      this.productoForm.imagenUrl = imagenUrl;
+      guardarEnBackend({
+        ...productoParaEnviar,
+        imagenUrl
+      });
+    },
+    error: (err) => {
+      console.error(err);
+      this.errorImagen.set('No se pudo subir la foto. Revisá el formato, el tamaño y tu sesión de administrador.');
+    }
+  });
+}
 
   // ===== ELIMINAR =====
 

@@ -132,7 +132,7 @@
 
           @if(archivoImagen) {
           <p class="mt-2 text-xs text-texto-suave">Foto elegida: {{ archivoImagen.name }}</p>
-          } @else if(productoForm.imagen) {
+          } @else if(productoForm.imagenUrl) {
           <p class="mt-2 text-xs text-texto-suave">El producto ya tiene una foto. Elegí otra solo si querés
             reemplazarla.</p>
           } @else {
@@ -182,11 +182,28 @@
       <tbody>
         @for(producto of productosFiltrados(); track producto.id) {
         <tr class="border-b border-borde last:border-0 transition duration-200 hover:bg-fondo">
-          <td class="px-4 py-4">
-            <p class="font-semibold text-texto">{{ producto.nombre }}</p>
-            <p class="mt-1 max-w-xs line-clamp-2 text-sm text-texto-suave">{{ producto.descripcion }}</p>
+          <td class="px-4 py-3">
+            <div class="flex min-w-0 items-center gap-3">
+              @if(producto.imagenUrl) {
+              <img [src]="producto.imagenUrl" [alt]="producto.nombre" loading="lazy"
+                class="h-12 w-12 shrink-0 rounded-lg border border-borde bg-fondo object-cover" />
+              } @else {
+              <div
+                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-borde bg-fondo text-[10px] text-texto-suave">
+                Sin foto
+              </div>
+              }
+
+              <div class="min-w-0">
+                <p class="font-semibold text-texto">{{ producto.nombre }}</p>
+                <p class="mt-1 max-w-xs line-clamp-2 text-sm text-texto-suave">
+                  {{ producto.descripcion }}
+                </p>
+              </div>
+            </div>
+
           </td>
-          <td class="px-4 py-4 text-sm text-texto-suave">{{ producto.categoria.nombre }}</td>
+          <td class="px-4 py-4 text-sm text-texto-suave">{{ producto.categoria?.nombre ?? 'Sin categoría' }}</td>
           <td class="px-4 py-4 text-sm font-semibold text-texto">$ {{ producto.precio | number:'1.0-0' }}</td>
           <td class="px-4 py-4"><span class="text-sm font-semibold"
               [ngClass]="producto.stock < 10 ? 'text-alerta' : 'text-exito'">{{ producto.stock }}</span></td>
