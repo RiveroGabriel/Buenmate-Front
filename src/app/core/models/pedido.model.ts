@@ -17,11 +17,13 @@ export interface PedidoResponseDTO {
   total: number;
   usuarioNombre: string;
   usuarioEmail: string;
-  items: any[]; // Después podemos tiparlo mejor.
+  items: ItemPedidoResponseDTO[];
 }
 
-// Respuesta de un item dentro del pedido.
+// El backend devuelve el precio por unidad y la cantidad.
+// El subtotal de cada fila se puede calcular como precioUnitario * cantidad.
 export interface ItemPedidoResponseDTO {
+  productoId: number;
   productoNombre: string;
   cantidad: number;
   precioUnitario: number;

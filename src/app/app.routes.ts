@@ -18,6 +18,12 @@ export const routes: Routes = [
   {
   path: 'pedido-creado', loadComponent: () => import('./features/checkout/features/pedido-creado').then(m => m.PedidoCreado)
   },
+{
+    path: 'mis-compras', canActivate: [authGuard], loadComponent: () => import('./features/checkout/mis-compras').then(m => m.MisCompras)
+  }
+  ,
+
+
   // Admin protegido (solo usuarios con rol ADMIN).
   {
     path: 'admin/pedidos', canActivate: [adminGuard], loadComponent: () => import('./features/admin/pedidos/pedidos').then(m => m.Pedidos)

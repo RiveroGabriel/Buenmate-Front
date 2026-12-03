@@ -32,4 +32,10 @@ export class PedidoService {
   }
 
 
+  // Trae únicamente las compras del usuario autenticado.
+// El interceptor agrega el JWT y el backend identifica al usuario con ese token.
+obtenerMisPedidos(): Observable<PedidoResponseDTO[]> {
+  return this.http.get<PedidoResponseDTO[]>(`${this.API_URL}/mis-pedidos`);
+}
+
 }
