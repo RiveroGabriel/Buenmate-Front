@@ -6,6 +6,7 @@
     "rootDir": "."
   },
   "include": [
-    "src/app/**/*.spec.ts"
+    "src/app/**/*.spec.ts",
+    "src/testing/**/*.ts"
   ]
 }
