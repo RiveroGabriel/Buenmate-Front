@@ -1,4 +1,4 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
@@ -19,15 +19,20 @@ export class AuthService {
   // Token como signal: la UI reacciona sola cuando cambia.
   private readonly token = signal<string | null>(this.leerToken());
 
-  // Estado derivado del token, reactivo para la navbar y los guards.
-  readonly isLoggedIn = computed(() => !!this.token());
-  readonly isAdmin = computed(() => {
-    const payload = this.getTokenPayload();
-    return payload?.rol === 'ADMIN' || payload?.role === 'ADMIN';
-  });
-
   // Inyectamos HttpClient para hacer peticiones HTTP y Router para navegar entre páginas.
   constructor(private http: HttpClient, private router: Router) {}
+
+  isLoggedIn(): boolean {
+    const expiracion = this.getTokenPayload()?.exp;
+    return typeof expiracion === 'number' && expiracion > Date.now() / 1000;
+  }
+
+  isAdmin(): boolean {
+    if (!this.isLoggedIn()) return false;
+
+    const payload = this.getTokenPayload();
+    return payload?.rol === 'ADMIN' || payload?.role === 'ADMIN';
+  }
 
   private leerToken(): string | null {
     // Devuelve el JWT guardado o null si no existe.
@@ -52,9 +57,13 @@ export class AuthService {
 
   logout(): void {
     // Eliminamos el JWT guardado y volvemos al login.
+    this.clearToken();
+    this.router.navigate(['/login']);
+  }
+
+  private clearToken(): void {
     localStorage.removeItem(this.TOKEN_KEY);
     this.token.set(null);
-    this.router.navigate(['/login']);
   }
 
   getToken(): string | null {
@@ -80,7 +89,8 @@ export class AuthService {
 
     try {
       const payloadBase64 = token.split('.')[1];  // La parte del medio (payload)
-      const payloadJson = atob(payloadBase64);     // Decodificamos base64
+      const base64 = payloadBase64.replace(/-/g, '+').replace(/_/g, '/');
+      const payloadJson = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='));
       return JSON.parse(payloadJson);              // Convertimos a objeto
     } catch (error) {
       return null;  // Si el token está corrupto

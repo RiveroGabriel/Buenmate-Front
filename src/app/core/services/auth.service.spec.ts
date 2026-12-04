@@ -86,10 +86,22 @@ describe('AuthService', () => {
       expect(auth.isAdmin()).toBe(false);
     });
 
-    it('token corrupto → igual cuenta como logueado (solo verifica que exista)', () => {
+    it('token corrupto → no cuenta como sesión válida', () => {
       iniciarSesionCorrupta();
 
-      expect(crearAuthService().isLoggedIn()).toBe(true);
+      const auth = crearAuthService();
+
+      expect(auth.isLoggedIn()).toBe(false);
+      expect(auth.isAdmin()).toBe(false);
+    });
+
+    it('JWT vencido → no cuenta como sesión válida', () => {
+      iniciarSesionDePrueba(CLIENTE_PRUEBA, -1);
+
+      const auth = crearAuthService();
+
+      expect(auth.isLoggedIn()).toBe(false);
+      expect(auth.isAdmin()).toBe(false);
     });
   });
 

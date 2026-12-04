@@ -45,11 +45,12 @@ describe('authGuard', () => {
     expect(ejecutar()).toBe(true);
   });
 
-  it('con token ilegible → deja pasar (el guard solo verifica que haya token)', () => {
+  it('con token ilegible → bloquea y redirige a /login', () => {
     iniciarSesionCorrupta();
     preparar();
 
-    expect(ejecutar()).toBe(true);
+    expect(ejecutar()).toBe(false);
+    expect(navigate).toHaveBeenCalledWith(['/login']);
   });
 
   it('sin sesión → bloquea y redirige a /login', () => {

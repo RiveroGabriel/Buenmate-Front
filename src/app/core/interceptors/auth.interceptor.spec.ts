@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClient } from '@angular/common/http';
 import { HttpTestingController } from '@angular/common/http/testing';
+import { Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
-import { API, URL, providersDePrueba } from '../../../testing/http-de-prueba.helper';
+import { API, URL, errorHttp, providersDePrueba } from '../../../testing/http-de-prueba.helper';
 import { crearTokenDePrueba, cerrarSesionDePrueba, iniciarSesionDePrueba } from '../../../testing/sesion-de-prueba.helper';
 
 describe('authInterceptor', () => {
@@ -52,6 +53,37 @@ describe('authInterceptor', () => {
       expect(req.request.headers.get('X-Prueba')).toBe('1');
       expect(req.request.headers.has('Authorization')).toBe(true);
       req.flush([]);
+    });
+
+    it('401 en una petición autenticada → cierra la sesión y redirige al login', () => {
+      const auth = TestBed.inject(AuthService);
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      const error = vi.fn();
+
+      cliente.get(URL.pedidos).subscribe({ error });
+      const req = http.expectOne(URL.pedidos);
+      expect(req.request.headers.get('Authorization')).toBe(`Bearer ${token}`);
+      req.flush(null, errorHttp(401));
+
+      expect(error).toHaveBeenCalledOnce();
+      expect(error.mock.calls[0][0].status).toBe(401);
+      expect(auth.getToken()).toBeNull();
+      expect(auth.isLoggedIn()).toBe(false);
+      expect(navigate).toHaveBeenCalledWith(['/login']);
+    });
+
+    it('401 en login → no cierra una sesión existente ni agrega el token al login', () => {
+      const auth = TestBed.inject(AuthService);
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+      cliente.post(URL.login, {}).subscribe({ error: () => {} });
+      const req = http.expectOne(URL.login);
+      expect(req.request.headers.has('Authorization')).toBe(false);
+      req.flush(null, errorHttp(401));
+
+      expect(auth.getToken()).toBe(token);
+      expect(auth.isLoggedIn()).toBe(true);
+      expect(navigate).not.toHaveBeenCalled();
     });
   });
 

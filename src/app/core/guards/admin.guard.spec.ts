@@ -52,9 +52,16 @@ describe('adminGuard', () => {
     expect(navigate).toHaveBeenCalledWith(['/login']);
   });
 
+  it('token ilegible → bloquea y redirige a /login', () => {
+    iniciarSesionCorrupta();
+    preparar();
+
+    expect(ejecutar()).toBe(false);
+    expect(navigate).toHaveBeenCalledWith(['/login']);
+  });
+
   it.each([
     { descripcion: 'cliente logueado', preparar: () => iniciarSesionDePrueba() },
-    { descripcion: 'token ilegible', preparar: () => iniciarSesionCorrupta() },
     { descripcion: 'token sin rol', preparar: () => localStorage.setItem(CLAVE_TOKEN, crearTokenConPayload({ sub: 'x' })) },
   ])('$descripcion (no admin) → bloquea y redirige al inicio', ({ preparar: prepararSesion }) => {
     prepararSesion();

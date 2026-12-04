@@ -15,7 +15,8 @@ export const ADMIN_PRUEBA: UsuarioPrueba = { email: 'admin@buenmate.com', rol: '
 
 export function crearTokenConPayload(payload: object): string {
   const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
-  const cuerpo = btoa(JSON.stringify(payload));
+  const ahora = Math.floor(Date.now() / 1000);
+  const cuerpo = btoa(JSON.stringify({ iat: ahora, exp: ahora + 3600, ...payload }));
   return `${header}.${cuerpo}.firma-de-prueba`;
 }
 
